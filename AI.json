@@ -17,7 +17,8 @@
         "features": [
             "Role-based messages (`user` vs `assistant`) with distinct alignment and styling",
             "First-class streaming: `isStreaming` + `streamingText` render a live-updating assistant bubble",
-            "Markdown rendering toggle (`enableMarkdown`) — bold, italic, code, links, lists; markdown off preserves newlines literally",
+            "Markdown rendering toggle (`enableMarkdown`) — bold, italic, code, links, lists; markdown off preserves newlines literally; links open in a new tab (`openLinksInNewTab`)",
+            "Multi-language texts (labels, placeholder, empty text, Today / Yesterday) and a date language (`locale`, or `page` to follow the page language)",
             "Optional attachments in the composer and on messages",
             "Formula-based field mappings — bind any custom message / attachment shape",
             "LocalContext `chat` with per-message `isOwn`, `isFirst`, `isLast` flags (for streak-aware styling)",
@@ -35,15 +36,45 @@
         },
         {
             "name": "userLabel",
-            "description": "Label shown above user messages (e.g. 'You', 'Me').",
-            "type": "string",
-            "defaultValue": "You"
+            "description": "Label shown above user messages (e.g. 'You', 'Me'). Multi-language: always an object keyed by the page languages (`{ \"en\": \"…\", \"fr\": \"…\" }`, only the languages of the page); the current page language is shown. Never a plain string. To make it dynamic, bind each language value (path `content.default.userLabel.en` with a formula returning a string), never the whole `userLabel` property: a whole-property binding renders but can't be seen, edited or removed in the editor.",
+            "type": "object",
+            "defaultValue": { "en": "You" }
         },
         {
             "name": "assistantLabel",
-            "description": "Label shown above assistant messages (e.g. 'Assistant', 'Claude', 'GPT', the product name).",
+            "description": "Label shown above assistant messages (e.g. 'Assistant', 'Claude', 'GPT', the product name). Multi-language: always an object keyed by the page languages (`{ \"en\": \"…\", \"fr\": \"…\" }`, only the languages of the page); the current page language is shown. Never a plain string. To make it dynamic, bind each language value (path `content.default.assistantLabel.en` with a formula returning a string), never the whole `assistantLabel` property: a whole-property binding renders but can't be seen, edited or removed in the editor.",
+            "type": "object",
+            "defaultValue": { "en": "Assistant" }
+        },
+        {
+            "name": "openLinksInNewTab",
+            "description": "With `enableMarkdown`, open the links of messages in a new browser tab (`target=\"_blank\"`, `rel=\"noopener noreferrer\"`) so a click doesn't leave the app. When false, links open in the same tab.",
+            "type": "boolean",
+            "defaultValue": true
+        },
+        {
+            "name": "locale",
+            "description": "Language of the date separators and message times (month and day names, relative dates). A date-fns locale key: `enUS`, `enGB`, `fr`, `frCA`, `de`, `es`, `it`, `pt`, `ptBR`, `nl`, `ja`, `zh`, `ko`, `ar`… or `page` to follow the current page language. Empty = English.",
             "type": "string",
-            "defaultValue": "Assistant"
+            "defaultValue": ""
+        },
+        {
+            "name": "todayText",
+            "description": "Date separator text for today's messages (e.g. `Today`, `Aujourd'hui`). Multi-language: always an object keyed by the page languages (`{ \"en\": \"…\", \"fr\": \"…\" }`, only the languages of the page); the current page language is shown. Never a plain string. To make it dynamic, bind each language value (path `content.default.todayText.en` with a formula returning a string), never the whole `todayText` property: a whole-property binding renders but can't be seen, edited or removed in the editor.",
+            "type": "object",
+            "defaultValue": { "en": "Today" }
+        },
+        {
+            "name": "yesterdayText",
+            "description": "Date separator text for yesterday's messages (e.g. `Yesterday`, `Hier`). Multi-language: always an object keyed by the page languages (`{ \"en\": \"…\", \"fr\": \"…\" }`, only the languages of the page); the current page language is shown. Never a plain string. To make it dynamic, bind each language value (path `content.default.yesterdayText.en` with a formula returning a string), never the whole `yesterdayText` property: a whole-property binding renders but can't be seen, edited or removed in the editor.",
+            "type": "object",
+            "defaultValue": { "en": "Yesterday" }
+        },
+        {
+            "name": "timeFormat",
+            "description": "Format of the message times, as a date-fns pattern: `h:mm a` (2:05 PM) or `HH:mm` (14:05).",
+            "type": "string",
+            "defaultValue": "h:mm a"
         },
         {
             "name": "disabled",
@@ -96,9 +127,9 @@
         },
         {
             "name": "inputPlaceholder",
-            "description": "Placeholder text shown in the composer when empty (e.g. `Message...`, `Ask me anything...`).",
-            "type": "string",
-            "defaultValue": "Message..."
+            "description": "Placeholder text shown in the composer when empty (e.g. `Message...`, `Ask me anything...`). Multi-language: always an object keyed by the page languages (`{ \"en\": \"…\", \"fr\": \"…\" }`, only the languages of the page); the current page language is shown. Never a plain string. To make it dynamic, bind each language value (path `content.default.inputPlaceholder.en` with a formula returning a string), never the whole `inputPlaceholder` property: a whole-property binding renders but can't be seen, edited or removed in the editor.",
+            "type": "object",
+            "defaultValue": { "en": "Message..." }
         },
         {
             "name": "inputActionAlign",
@@ -337,9 +368,9 @@
         },
         {
             "name": "emptyMessageText",
-            "description": "Placeholder text shown in the messages area when `messages` is empty.",
-            "type": "string",
-            "defaultValue": "No messages yet"
+            "description": "Placeholder text shown in the messages area when `messages` is empty. An empty text (`{ \"en\": \"\" }`) shows nothing. Multi-language: always an object keyed by the page languages (`{ \"en\": \"…\", \"fr\": \"…\" }`, only the languages of the page); the current page language is shown. Never a plain string. To make it dynamic, bind each language value (path `content.default.emptyMessageText.en` with a formula returning a string), never the whole `emptyMessageText` property: a whole-property binding renders but can't be seen, edited or removed in the editor.",
+            "type": "object",
+            "defaultValue": { "en": "No messages yet" }
         },
         {
             "name": "messagesAreaPadding",
@@ -364,7 +395,7 @@
         },
         {
             "name": "messageFontFamily",
-            "description": "Font family used for assistant message bubbles. Use `inherit` to fall back to the chat's `fontFamily`.",
+            "description": "Font family used for assistant message bubbles. Leave it unset to use the chat's `fontFamily` (never write `inherit`: WeWeb refuses it).",
             "type": "string",
             "defaultValue": "inherit",
             "responsive": true
@@ -385,7 +416,7 @@
         },
         {
             "name": "ownMessageFontFamily",
-            "description": "Font family used for the user's own message bubbles. Use `inherit` to fall back to the chat's `fontFamily`.",
+            "description": "Font family used for the user's own message bubbles. Leave it unset to use the chat's `fontFamily` (never write `inherit`: WeWeb refuses it).",
             "type": "string",
             "defaultValue": "inherit",
             "responsive": true
@@ -413,7 +444,7 @@
         },
         {
             "name": "inputFontFamily",
-            "description": "Font family used for the chat input textarea. Use `inherit` to fall back to the chat's `fontFamily`.",
+            "description": "Font family used for the chat input textarea. Leave it unset to use the chat's `fontFamily` (never write `inherit`: WeWeb refuses it).",
             "type": "string",
             "defaultValue": "inherit",
             "responsive": true
@@ -604,6 +635,7 @@
         "Messages model — uses `role: 'user' | 'assistant'`, NOT `senderId` like `ww-chat`. Do not mix the two schemas. If you need multi-user / group conversations, use `ww-chat` instead.",
         "`messageReceived` is inferred from array changes — it only fires on the FINAL assistant append, not during streaming. To react to the stream itself, watch your `streamingText` variable.",
         "Markdown rendering — `enableMarkdown: true` runs content through a GFM subset renderer (bold, italic, inline code, fenced code blocks with language hints, links, lists, headings, blockquotes). Tables and task lists are NOT guaranteed. HTML in content is escaped (no raw HTML injection). When false, newlines are preserved with `white-space: pre-wrap` but no other formatting is applied.",
+        "MULTI-LANGUAGE TEXTS — `userLabel`, `assistantLabel`, `inputPlaceholder`, `emptyMessageText`, `todayText` and `yesterdayText` are multi-language: always write an object keyed by the page languages (`{ \"en\": \"You\", \"fr\": \"Vous\" }`), never a plain string. The available languages are in the Page Info variable: use only those. These properties themselves must NOT be bound: to make a text dynamic, bind each language value (path `content.default.assistantLabel.en` with a formula returning a string), never the whole property (path `content.default.assistantLabel`). A plain string or a whole-property binding still renders, but the editor shows empty, unbound inputs and the user can no longer see, edit or remove it.",
         "Keyboard in the input — `Enter` sends, `Shift+Enter` inserts a newline.",
         "Attachment lifecycle — user picks files → they become `pendingAttachments` (raw `File` objects, clickable via `pendingAttachmentClick`) → user sends → attachments arrive in `messageSent.payload.message.attachments` as `File[]` → you upload and replace with `{ id, name, type, size, url }` before pushing to `messages`.",
         "ICONS from project library — `sendIcon`, `attachmentIcon`, `removeIcon` MUST reference an icon present in the current project's icon library. ALWAYS look up the project's available icons before assigning a name; never invent names from generic libraries (Material, FontAwesome, Lucide…). If unsure, leave the property unset to use the element default.",
@@ -612,19 +644,19 @@
     "examples": [
         {
             "description": "A basic Q&A with two messages and markdown enabled. Static — no streaming.",
-            "example": "{\"messages\":[{\"id\":\"m1\",\"content\":\"Hello!\",\"role\":\"user\",\"timestamp\":\"2026-04-23T09:00:00Z\"},{\"id\":\"m2\",\"content\":\"Hi! How can I help you today?\",\"role\":\"assistant\",\"timestamp\":\"2026-04-23T09:00:02Z\"}],\"userLabel\":\"You\",\"assistantLabel\":\"Claude\",\"enableMarkdown\":true,\"allowAttachments\":false}"
+            "example": "{\"messages\":[{\"id\":\"m1\",\"content\":\"Hello!\",\"role\":\"user\",\"timestamp\":\"2026-04-23T09:00:00Z\"},{\"id\":\"m2\",\"content\":\"Hi! How can I help you today?\",\"role\":\"assistant\",\"timestamp\":\"2026-04-23T09:00:02Z\"}],\"userLabel\":{\"en\":\"You\"},\"assistantLabel\":{\"en\":\"Claude\"},\"enableMarkdown\":true,\"allowAttachments\":false}"
         },
         {
             "description": "Mid-stream state — user just asked a question, assistant is generating. Note `isStreaming: true` and `streamingText` holding the partial response.",
-            "example": "{\"messages\":[{\"id\":\"m1\",\"content\":\"Explain quantum entanglement\",\"role\":\"user\",\"timestamp\":\"2026-04-23T09:10:00Z\"}],\"isStreaming\":true,\"streamingText\":\"Quantum entanglement is a phenomenon where two particles become linked so that the state of one instantly\",\"enableMarkdown\":true,\"assistantLabel\":\"Assistant\"}"
+            "example": "{\"messages\":[{\"id\":\"m1\",\"content\":\"Explain quantum entanglement\",\"role\":\"user\",\"timestamp\":\"2026-04-23T09:10:00Z\"}],\"isStreaming\":true,\"streamingText\":\"Quantum entanglement is a phenomenon where two particles become linked so that the state of one instantly\",\"enableMarkdown\":true,\"assistantLabel\":{\"en\":\"Assistant\"}}"
         },
         {
             "description": "Empty conversation with attachments allowed and a friendly assistant label.",
-            "example": "{\"messages\":[],\"userLabel\":\"You\",\"assistantLabel\":\"Design AI\",\"allowAttachments\":true,\"enableMarkdown\":true}"
+            "example": "{\"messages\":[],\"userLabel\":{\"en\":\"You\"},\"assistantLabel\":{\"en\":\"Design AI\"},\"allowAttachments\":true,\"enableMarkdown\":true}"
         },
         {
             "description": "COMPLETE DARK TERMINAL PRESET — copy-paste this entire bundle as a reference for any dark theme. EVERY token must be set to avoid white/blue defaults bleeding through (send button shadow, bubble bg, input border).",
-            "example": "{\"messages\":[{\"id\":\"m1\",\"content\":\"> why is my pod crashlooping?\",\"role\":\"user\",\"timestamp\":\"2026-04-23T10:00:00Z\"},{\"id\":\"m2\",\"content\":\"OOMKilled — memory limit hit. Raise limits to 512Mi.\",\"role\":\"assistant\",\"timestamp\":\"2026-04-23T10:00:02Z\"}],\"userLabel\":\"user@prod\",\"assistantLabel\":\"claude-ops\",\"enableMarkdown\":true,\"inputPlaceholder\":\"$ ask claude…\",\"sendIcon\":\"send\",\"attachmentIcon\":\"paperclip\",\"fontFamily\":\"JetBrains Mono, monospace\",\"messagesAreaBgColor\":\"#0A0A0A\",\"emptyMessageColor\":\"#4A9960\",\"messageBgColor\":\"rgba(0,255,65,0.08)\",\"messageTextColor\":\"#00FF41\",\"messageBorder\":\"1px solid rgba(0,255,65,0.3)\",\"messageRadius\":\"2px\",\"ownMessageBgColor\":\"#00FF41\",\"ownMessageTextColor\":\"#0A0A0A\",\"ownMessageBorder\":\"1px solid #00FF41\",\"ownMessageRadius\":\"2px\",\"inputBgColor\":\"#0A0A0A\",\"inputTextColor\":\"#00FF41\",\"inputPlaceholderColor\":\"rgba(0,255,65,0.4)\",\"inputAreaBorder\":\"1px solid rgba(0,255,65,0.3)\",\"textareaBorder\":\"1px solid rgba(0,255,65,0.3)\",\"textareaBorderFocus\":\"1px solid #00FF41\",\"inputBorderRadius\":\"2px\",\"sendButtonBgColor\":\"#00FF41\",\"sendButtonHoverBgColor\":\"#4A9960\",\"sendButtonBorder\":\"none\",\"sendButtonBorderRadius\":\"2px\",\"sendButtonBoxShadow\":\"none\",\"sendIconColor\":\"#0A0A0A\",\"attachmentButtonBgColor\":\"transparent\",\"attachmentButtonHoverBgColor\":\"rgba(0,255,65,0.1)\",\"attachmentButtonBorder\":\"1px solid rgba(0,255,65,0.3)\",\"attachmentButtonBorderRadius\":\"2px\",\"attachmentButtonBoxShadow\":\"none\",\"attachmentIconColor\":\"#00FF41\"}"
+            "example": "{\"messages\":[{\"id\":\"m1\",\"content\":\"> why is my pod crashlooping?\",\"role\":\"user\",\"timestamp\":\"2026-04-23T10:00:00Z\"},{\"id\":\"m2\",\"content\":\"OOMKilled — memory limit hit. Raise limits to 512Mi.\",\"role\":\"assistant\",\"timestamp\":\"2026-04-23T10:00:02Z\"}],\"userLabel\":{\"en\":\"user@prod\"},\"assistantLabel\":{\"en\":\"claude-ops\"},\"enableMarkdown\":true,\"inputPlaceholder\":{\"en\":\"$ ask claude…\"},\"sendIcon\":\"send\",\"attachmentIcon\":\"paperclip\",\"fontFamily\":\"JetBrains Mono, monospace\",\"messagesAreaBgColor\":\"#0A0A0A\",\"emptyMessageColor\":\"#4A9960\",\"messageBgColor\":\"rgba(0,255,65,0.08)\",\"messageTextColor\":\"#00FF41\",\"messageBorder\":\"1px solid rgba(0,255,65,0.3)\",\"messageRadius\":\"2px\",\"ownMessageBgColor\":\"#00FF41\",\"ownMessageTextColor\":\"#0A0A0A\",\"ownMessageBorder\":\"1px solid #00FF41\",\"ownMessageRadius\":\"2px\",\"inputBgColor\":\"#0A0A0A\",\"inputTextColor\":\"#00FF41\",\"inputPlaceholderColor\":\"rgba(0,255,65,0.4)\",\"inputAreaBorder\":\"1px solid rgba(0,255,65,0.3)\",\"textareaBorder\":\"1px solid rgba(0,255,65,0.3)\",\"textareaBorderFocus\":\"1px solid #00FF41\",\"inputBorderRadius\":\"2px\",\"sendButtonBgColor\":\"#00FF41\",\"sendButtonHoverBgColor\":\"#4A9960\",\"sendButtonBorder\":\"none\",\"sendButtonBorderRadius\":\"2px\",\"sendButtonBoxShadow\":\"none\",\"sendIconColor\":\"#0A0A0A\",\"attachmentButtonBgColor\":\"transparent\",\"attachmentButtonHoverBgColor\":\"rgba(0,255,65,0.1)\",\"attachmentButtonBorder\":\"1px solid rgba(0,255,65,0.3)\",\"attachmentButtonBorderRadius\":\"2px\",\"attachmentButtonBoxShadow\":\"none\",\"attachmentIconColor\":\"#00FF41\"}"
         }
     ],
     "dependencies": []

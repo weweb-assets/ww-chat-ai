@@ -123,6 +123,18 @@ const md = new MarkdownIt({
     }
 });
 
+// Links open in a new tab when the element's "Open links in a new tab" option is on (passed through `env`),
+// so a click in a message doesn't replace the app with the linked page.
+const defaultLinkOpen =
+    md.renderer.rules.link_open || ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options));
+md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
+    if (env && env.openLinksInNewTab) {
+        tokens[idx].attrSet('target', '_blank');
+        tokens[idx].attrSet('rel', 'noopener noreferrer');
+    }
+    return defaultLinkOpen(tokens, idx, options, env, self);
+};
+
 export default {
     name: 'MessageItem',
     props: {
@@ -230,6 +242,10 @@ export default {
             computed(() => false)
         );
         const chatRootEl = inject('chatRootEl', null);
+        const openLinksInNewTab = inject(
+            'openLinksInNewTab',
+            computed(() => false)
+        );
 
         const dateTimeOptions = inject(
             'dateTimeOptions',
@@ -266,7 +282,7 @@ export default {
             if (!props.enableMarkdown || !props.message.content) {
                 return '';
             }
-            return md.render(props.message.content);
+            return md.render(props.message.content, { openLinksInNewTab: openLinksInNewTab.value });
         });
 
         const messageStyles = computed(() => {

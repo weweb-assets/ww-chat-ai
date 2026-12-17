@@ -145,6 +145,17 @@ import {
     uk,
 } from 'date-fns/locale';
 
+// Candidate keys of the date-fns locale map below for a WeWeb page language code (e.g. 'fr', 'pt-BR', 'en'):
+// the regional locale first ('pt-BR' -> 'ptBR'), then the base language ('fr-BE' -> 'fr'). 'en' alone is enUS.
+function getPageLocaleKeys(lang) {
+    if (!lang || typeof lang !== 'string') return [];
+    const [base, region] = lang.split(/[-_]/);
+    if (!base) return [];
+    const baseKey = base.toLowerCase();
+    if (region) return [`${baseKey}${region.toUpperCase()}`, baseKey];
+    return [baseKey === 'en' ? 'enUS' : baseKey];
+}
+
 export default {
     name: 'ChatAI',
     components: {
@@ -214,8 +225,11 @@ export default {
         });
 
         // Labels for user and assistant
-        const userLabel = computed(() => props.content?.userLabel || '');
-        const assistantLabel = computed(() => props.content?.assistantLabel || '');
+        // Text props are multiLang: a value is either a plain string (older projects) or a { [lang]: text } object.
+        // wwLang.getText returns a plain string as is and picks the current language of an object.
+        const getText = value => wwLib.wwLang.getText(value);
+        const userLabel = computed(() => getText(props.content?.userLabel) || '');
+        const assistantLabel = computed(() => getText(props.content?.assistantLabel) || '');
         const messageShowTimestamp = computed(() => props.content?.messageShowTimestamp !== false);
         const ownMessageShowTimestamp = computed(() => props.content?.ownMessageShowTimestamp !== false);
         const isStreaming = computed(() => props.content?.isStreaming || false);
@@ -301,7 +315,9 @@ export default {
         const isDisabled = computed(() => props.content?.disabled || false);
         const allowAttachments = computed(() => props.content?.allowAttachments || false);
         const enableMarkdown = computed(() => props.content?.enableMarkdown || false);
-        const inputPlaceholder = computed(() => props.content?.inputPlaceholder || 'Message...');
+        // Older elements don't have this property (undefined): keep their same-tab behavior.
+        const openLinksInNewTab = computed(() => props.content?.openLinksInNewTab === true);
+        const inputPlaceholder = computed(() => getText(props.content?.inputPlaceholder) || 'Message...');
 
         // Style properties
         const containerStyles = computed(() => ({
@@ -347,7 +363,12 @@ export default {
         const inputBorderRadius = computed(() => props.content?.inputBorderRadius || '8px');
 
         // Empty message styles
-        const emptyMessageText = computed(() => props.content?.emptyMessageText || 'No messages yet');
+        // Only a missing value falls back to the default: a cleared text shows nothing.
+        const emptyMessageText = computed(() => {
+            const value = props.content?.emptyMessageText;
+            if (value === undefined || value === null) return 'No messages yet';
+            return getText(value);
+        });
         const emptyMessageColor = computed(() => props.content?.emptyMessageColor || '#64748b');
 
         // Date separator styles
@@ -570,7 +591,10 @@ export default {
 
         // Date/time locale configuration
         const locale = computed(() => {
-            if (!props.content?.locale) return enUS;
+            // 'page' follows the current page language; empty keeps the historical English formatting.
+            const localeKeys =
+                props.content?.locale === 'page' ? getPageLocaleKeys(wwLib.wwLang.lang) : [props.content?.locale];
+            if (!localeKeys[0]) return enUS;
 
             const locales = {
                 // English variants
@@ -639,18 +663,20 @@ export default {
                 uk,
             };
 
-            return locales[props.content.locale] || enUS;
+            const key = localeKeys.find(candidate => locales[candidate]);
+            return key ? locales[key] : enUS;
         });
 
         const dateTimeOptions = computed(() => ({
             locale: locale.value,
             timeFormat: props.content?.timeFormat,
-            todayText: props.content?.todayText,
-            yesterdayText: props.content?.yesterdayText,
-            justNowText: props.content?.justNowText,
+            todayText: getText(props.content?.todayText),
+            yesterdayText: getText(props.content?.yesterdayText),
+            justNowText: getText(props.content?.justNowText),
         }));
 
         provide('dateTimeOptions', dateTimeOptions);
+        provide('openLinksInNewTab', openLinksInNewTab);
         provide('chatRootEl', chatRoot);
 
         // Local context functionality

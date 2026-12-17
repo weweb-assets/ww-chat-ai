@@ -23,6 +23,11 @@ export function formatDate(timestamp, options = {}) {
         return formatRelative(date, new Date(), { locale });
     }
 
+    // Other languages use their own day/month order (date-fns localized 'PP': "5 mars 2025", "2025年3月5日").
+    if (locale.code !== 'en-US') {
+        return format(date, 'PP', { locale });
+    }
+
     if (date.getFullYear() === new Date().getFullYear()) {
         return format(date, 'MMM d', { locale });
     }
@@ -38,7 +43,12 @@ export function formatTime(timestamp, options = {}) {
 
     if (isNaN(date.getTime())) return '';
 
-    return format(date, options.timeFormat || 'h:mm a', { locale });
+    try {
+        return format(date, options.timeFormat || 'h:mm a', { locale });
+    } catch {
+        // An invalid custom pattern (e.g. while it's being typed) falls back to the default instead of breaking the chat.
+        return format(date, 'h:mm a', { locale });
+    }
 }
 
 function isSameDay(date1, date2) {

@@ -181,10 +181,16 @@ export default {
                     'assistantLabel',
                     'disabled',
                     'enableMarkdown',
+                    'openLinksInNewTab',
                     'allowAttachments',
                     'autoScrollBehavior',
                 ],
             }, 
+            {
+                label: "Date & time",
+                isCollapsible: true,
+                properties: ['locale', 'todayText', 'yesterdayText', 'timeFormat'],
+            },
             {
                 label: "Chat data",
                 isCollapsible: true,
@@ -371,10 +377,11 @@ export default {
             bindable: true,
             classes: true,
             responsive: true,
-            defaultValue: 'No messages yet',
+            multiLang: true,
+            defaultValue: { en: 'No messages yet' },
             /* wwEditor:start */
             propertyHelp: {
-                tooltip: 'Text when no messages are present.\n\nExample: `No messages yet`',
+                tooltip: 'Text when no messages are present. Leave it empty to show nothing.\n\nExample: `No messages yet`',
             },
             /* wwEditor:end */
         },
@@ -874,7 +881,8 @@ export default {
             bindable: true,
             classes: true,
             responsive: true,
-            defaultValue: 'Message...',
+            multiLang: true,
+            defaultValue: { en: 'Message...' },
             /* wwEditor:start */
             propertyHelp: {
                 tooltip: 'Placeholder text shown in text input when empty.\n\nExample: `Message...`, `Ask me anything...`',
@@ -1349,7 +1357,8 @@ export default {
             type: 'Text',
             section: 'settings',
             bindable: true,
-            defaultValue: 'You',
+            multiLang: true,
+            defaultValue: { en: 'You' },
             /* wwEditor:start */
             propertyHelp: {
                 tooltip: 'Label for user messages.\n\nExample: `You`',
@@ -1361,7 +1370,8 @@ export default {
             type: 'Text',
             section: 'settings',
             bindable: true,
-            defaultValue: 'Assistant',
+            multiLang: true,
+            defaultValue: { en: 'Assistant' },
             /* wwEditor:start */
             propertyHelp: {
                 tooltip: 'Label for assistant messages.\n\nExample: `Assistant`',
@@ -1389,6 +1399,130 @@ export default {
             /* wwEditor:start */
             propertyHelp: {
                 tooltip: 'Render markdown (bold, code, links, lists). When off, newlines are kept.\n\nPossible values: **`true`**, **`false`**',
+            },
+            /* wwEditor:end */
+        },
+        openLinksInNewTab: {
+            label: { en: 'Open Links in New Tab' },
+            type: 'OnOff',
+            section: 'settings',
+            bindable: true,
+            defaultValue: true,
+            hidden: content => !content.enableMarkdown,
+            /* wwEditor:start */
+            propertyHelp: {
+                tooltip: 'Open the links of Markdown messages in a new browser tab, so a click doesn\'t leave the app. When off, links open in the same tab.\n\nPossible values: **`true`**, **`false`**',
+            },
+            /* wwEditor:end */
+        },
+        locale: {
+            label: { en: 'Date Language' },
+            type: 'TextSelect',
+            section: 'settings',
+            bindable: true,
+            options: {
+                options: [
+                    { value: '', label: { en: 'Default (English)' } },
+                    { value: 'page', label: { en: 'Page language' } },
+                    { value: 'enUS', label: { en: 'English (US)' } },
+                    { value: 'enGB', label: { en: 'English (UK)' } },
+                    { value: 'enCA', label: { en: 'English (Canada)' } },
+                    { value: 'enAU', label: { en: 'English (Australia)' } },
+                    { value: 'enNZ', label: { en: 'English (New Zealand)' } },
+                    { value: 'enIE', label: { en: 'English (Ireland)' } },
+                    { value: 'enIN', label: { en: 'English (India)' } },
+                    { value: 'enZA', label: { en: 'English (South Africa)' } },
+                    { value: 'fr', label: { en: 'French' } },
+                    { value: 'frCA', label: { en: 'French (Canada)' } },
+                    { value: 'frCH', label: { en: 'French (Switzerland)' } },
+                    { value: 'de', label: { en: 'German' } },
+                    { value: 'deAT', label: { en: 'German (Austria)' } },
+                    { value: 'es', label: { en: 'Spanish' } },
+                    { value: 'it', label: { en: 'Italian' } },
+                    { value: 'itCH', label: { en: 'Italian (Switzerland)' } },
+                    { value: 'pt', label: { en: 'Portuguese' } },
+                    { value: 'ptBR', label: { en: 'Portuguese (Brazil)' } },
+                    { value: 'ru', label: { en: 'Russian' } },
+                    { value: 'ja', label: { en: 'Japanese' } },
+                    { value: 'jaHira', label: { en: 'Japanese (Hiragana)' } },
+                    { value: 'zh', label: { en: 'Chinese (Simplified)' } },
+                    { value: 'zhHK', label: { en: 'Chinese (Hong Kong)' } },
+                    { value: 'zhTW', label: { en: 'Chinese (Taiwan)' } },
+                    { value: 'ko', label: { en: 'Korean' } },
+                    { value: 'ar', label: { en: 'Arabic' } },
+                    { value: 'arDZ', label: { en: 'Arabic (Algeria)' } },
+                    { value: 'arEG', label: { en: 'Arabic (Egypt)' } },
+                    { value: 'arMA', label: { en: 'Arabic (Morocco)' } },
+                    { value: 'arSA', label: { en: 'Arabic (Saudi Arabia)' } },
+                    { value: 'arTN', label: { en: 'Arabic (Tunisia)' } },
+                    { value: 'hi', label: { en: 'Hindi' } },
+                    { value: 'bn', label: { en: 'Bengali' } },
+                    { value: 'nl', label: { en: 'Dutch' } },
+                    { value: 'nlBE', label: { en: 'Dutch (Belgium)' } },
+                    { value: 'sv', label: { en: 'Swedish' } },
+                    { value: 'nb', label: { en: 'Norwegian (Bokmål)' } },
+                    { value: 'nn', label: { en: 'Norwegian (Nynorsk)' } },
+                    { value: 'da', label: { en: 'Danish' } },
+                    { value: 'fi', label: { en: 'Finnish' } },
+                    { value: 'el', label: { en: 'Greek' } },
+                    { value: 'tr', label: { en: 'Turkish' } },
+                    { value: 'cs', label: { en: 'Czech' } },
+                    { value: 'pl', label: { en: 'Polish' } },
+                    { value: 'ro', label: { en: 'Romanian' } },
+                    { value: 'hu', label: { en: 'Hungarian' } },
+                    { value: 'vi', label: { en: 'Vietnamese' } },
+                    { value: 'th', label: { en: 'Thai' } },
+                    { value: 'id', label: { en: 'Indonesian' } },
+                    { value: 'ms', label: { en: 'Malay' } },
+                    { value: 'uk', label: { en: 'Ukrainian' } },
+                ],
+            },
+            defaultValue: '',
+            /* wwEditor:start */
+            bindingValidation: {
+                type: 'string',
+                tooltip: 'A locale key such as `fr`, `de`, `ptBR`, `enGB`, or `page` to follow the page language.',
+            },
+            propertyHelp: {
+                tooltip: 'Language of the date separators and message times (month and day names). `Page language` follows the current language of the page.\n\nExample: `fr`, `page`',
+            },
+            /* wwEditor:end */
+        },
+        todayText: {
+            label: { en: 'Today Text' },
+            type: 'Text',
+            section: 'settings',
+            bindable: true,
+            multiLang: true,
+            defaultValue: { en: 'Today' },
+            /* wwEditor:start */
+            propertyHelp: {
+                tooltip: 'Date separator text for today\'s messages.\n\nExample: `Today`, `Aujourd\'hui`',
+            },
+            /* wwEditor:end */
+        },
+        yesterdayText: {
+            label: { en: 'Yesterday Text' },
+            type: 'Text',
+            section: 'settings',
+            bindable: true,
+            multiLang: true,
+            defaultValue: { en: 'Yesterday' },
+            /* wwEditor:start */
+            propertyHelp: {
+                tooltip: 'Date separator text for yesterday\'s messages.\n\nExample: `Yesterday`, `Hier`',
+            },
+            /* wwEditor:end */
+        },
+        timeFormat: {
+            label: { en: 'Time Format' },
+            type: 'Text',
+            section: 'settings',
+            bindable: true,
+            defaultValue: 'h:mm a',
+            /* wwEditor:start */
+            propertyHelp: {
+                tooltip: 'Format of the message times, as a date-fns pattern.\n\nExample: `h:mm a` (2:05 PM), `HH:mm` (14:05)',
             },
             /* wwEditor:end */
         },

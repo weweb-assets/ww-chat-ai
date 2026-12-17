@@ -17,7 +17,8 @@
         "features": [
             "Role-based messages (`user` vs `assistant`) with distinct alignment and styling",
             "First-class streaming: `isStreaming` + `streamingText` render a live-updating assistant bubble",
-            "Markdown rendering toggle (`enableMarkdown`) — bold, italic, code, links, lists; markdown off preserves newlines literally",
+            "Markdown rendering toggle (`enableMarkdown`) — bold, italic, code, links, lists; markdown off preserves newlines literally; links open in a new tab (`openLinksInNewTab`)",
+            "Multi-language texts (labels, placeholder, empty text, Today / Yesterday) and a date language (`locale`, or `page` to follow the page language)",
             "Optional attachments in the composer and on messages",
             "Formula-based field mappings — bind any custom message / attachment shape",
             "LocalContext `chat` with per-message `isOwn`, `isFirst`, `isLast` flags (for streak-aware styling)",
@@ -35,15 +36,45 @@
         },
         {
             "name": "userLabel",
-            "description": "Label shown above user messages (e.g. 'You', 'Me').",
+            "description": "Label shown above user messages (e.g. 'You', 'Me'). Multi-language: a plain string, or one text per page language (`{ \"en\": \"…\", \"fr\": \"…\" }`); the current page language is shown.",
             "type": "string",
             "defaultValue": "You"
         },
         {
             "name": "assistantLabel",
-            "description": "Label shown above assistant messages (e.g. 'Assistant', 'Claude', 'GPT', the product name).",
+            "description": "Label shown above assistant messages (e.g. 'Assistant', 'Claude', 'GPT', the product name). Multi-language: a plain string, or one text per page language (`{ \"en\": \"…\", \"fr\": \"…\" }`); the current page language is shown.",
             "type": "string",
             "defaultValue": "Assistant"
+        },
+        {
+            "name": "openLinksInNewTab",
+            "description": "With `enableMarkdown`, open the links of messages in a new browser tab (`target=\"_blank\"`, `rel=\"noopener noreferrer\"`) so a click doesn't leave the app. When false, links open in the same tab.",
+            "type": "boolean",
+            "defaultValue": true
+        },
+        {
+            "name": "locale",
+            "description": "Language of the date separators and message times (month and day names, relative dates). A date-fns locale key: `enUS`, `enGB`, `fr`, `frCA`, `de`, `es`, `it`, `pt`, `ptBR`, `nl`, `ja`, `zh`, `ko`, `ar`… or `page` to follow the current page language. Empty = English.",
+            "type": "string",
+            "defaultValue": ""
+        },
+        {
+            "name": "todayText",
+            "description": "Date separator text for today's messages (e.g. `Today`, `Aujourd'hui`). Multi-language: a plain string, or one text per page language (`{ \"en\": \"Today\", \"fr\": \"Aujourd'hui\" }`).",
+            "type": "string",
+            "defaultValue": "Today"
+        },
+        {
+            "name": "yesterdayText",
+            "description": "Date separator text for yesterday's messages (e.g. `Yesterday`, `Hier`). Multi-language like `todayText`.",
+            "type": "string",
+            "defaultValue": "Yesterday"
+        },
+        {
+            "name": "timeFormat",
+            "description": "Format of the message times, as a date-fns pattern: `h:mm a` (2:05 PM) or `HH:mm` (14:05).",
+            "type": "string",
+            "defaultValue": "h:mm a"
         },
         {
             "name": "disabled",
@@ -96,7 +127,7 @@
         },
         {
             "name": "inputPlaceholder",
-            "description": "Placeholder text shown in the composer when empty (e.g. `Message...`, `Ask me anything...`).",
+            "description": "Placeholder text shown in the composer when empty (e.g. `Message...`, `Ask me anything...`). Multi-language: a plain string, or one text per page language (`{ \"en\": \"…\", \"fr\": \"…\" }`); the current page language is shown.",
             "type": "string",
             "defaultValue": "Message..."
         },
@@ -337,7 +368,7 @@
         },
         {
             "name": "emptyMessageText",
-            "description": "Placeholder text shown in the messages area when `messages` is empty.",
+            "description": "Placeholder text shown in the messages area when `messages` is empty. An empty string shows nothing. Multi-language: a plain string, or one text per page language (`{ \"en\": \"…\", \"fr\": \"…\" }`); the current page language is shown.",
             "type": "string",
             "defaultValue": "No messages yet"
         },
@@ -364,7 +395,7 @@
         },
         {
             "name": "messageFontFamily",
-            "description": "Font family used for assistant message bubbles. Use `inherit` to fall back to the chat's `fontFamily`.",
+            "description": "Font family used for assistant message bubbles. Leave it unset to use the chat's `fontFamily` (never write `inherit`: WeWeb refuses it).",
             "type": "string",
             "defaultValue": "inherit",
             "responsive": true
@@ -385,7 +416,7 @@
         },
         {
             "name": "ownMessageFontFamily",
-            "description": "Font family used for the user's own message bubbles. Use `inherit` to fall back to the chat's `fontFamily`.",
+            "description": "Font family used for the user's own message bubbles. Leave it unset to use the chat's `fontFamily` (never write `inherit`: WeWeb refuses it).",
             "type": "string",
             "defaultValue": "inherit",
             "responsive": true
@@ -413,7 +444,7 @@
         },
         {
             "name": "inputFontFamily",
-            "description": "Font family used for the chat input textarea. Use `inherit` to fall back to the chat's `fontFamily`.",
+            "description": "Font family used for the chat input textarea. Leave it unset to use the chat's `fontFamily` (never write `inherit`: WeWeb refuses it).",
             "type": "string",
             "defaultValue": "inherit",
             "responsive": true

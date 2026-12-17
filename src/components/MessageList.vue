@@ -1,6 +1,6 @@
 <template>
     <div class="ww-message-list">
-        <div v-if="messages.length === 0" class="ww-message-list__empty">
+        <div v-if="messages.length === 0 && emptyMessageText" class="ww-message-list__empty">
             <div class="ww-message-list__empty-message" :style="emptyMessageStyle">{{ emptyMessageText }}</div>
         </div>
 
